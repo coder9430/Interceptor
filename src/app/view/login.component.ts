@@ -18,6 +18,7 @@ export class LoginComponent {
   authenticationData: any;
   loginAs: string = 'user';
   submittedForm: boolean = false;
+  errorMessage:string='';
 
   constructor(
     private auth: AuthService,
@@ -74,10 +75,12 @@ export class LoginComponent {
           this.loginAs ?? ''
         )
         .subscribe((response) => {
+          
           if (response) {
             console.log(response);
             this.currentUserId = localStorage.getItem('user_id');
             this.currentUserName = this.authenticationData.value.user_name;
+            try {
             if (this.currentUserId != null && this.loginAs == 'user') {
               this.userDetail.setUser(this.currentUserId, this.currentUserName);
               console.log(this.loginAs);
@@ -88,7 +91,13 @@ export class LoginComponent {
             } else {
               console.log('user undefined');
               this.router.navigateByUrl('/');
+              throw new Error('currentUser is undefined');
             }
+          }catch (error: any) {
+        console.error(error.message); // logs: "currentUser is undefined"
+        this.errorMessage = error.message; // bind to UI for display
+        this.router.navigateByUrl('/'); // fallback route
+         }
           }
           // this.errorMessage = 'Authentication Failed';
         });

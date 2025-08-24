@@ -11,11 +11,12 @@ import { AngularFireAuthModule } from '@angular/fire/compat/auth';
 import { environment } from './environment/environment';
 import { AngularFireModule } from '@angular/fire/compat';
 import { GroupRepositroy } from './model/group.repository';
-import { HttpClient } from '@angular/common/http';
+import { HTTP_INTERCEPTORS, HttpClient } from '@angular/common/http';
 import { HttpClientModule } from '@angular/common/http';
 import { CreateGroupComponent } from './view/createGroups.component';
 import { ShowGroupGuard } from './showGroupGuard';
 import { ReactiveFormsModule } from '@angular/forms';
+import { ErrorInterceptor } from './interceptor/httpinterceptor';
 @NgModule({
   declarations: [AppComponent, LoginComponent],
   imports: [
@@ -62,7 +63,9 @@ import { ReactiveFormsModule } from '@angular/forms';
       },
     ]),
   ],
-  providers: [HttpClient, ShowGroupGuard],
+  providers: [HttpClient, ShowGroupGuard,
+  { provide: HTTP_INTERCEPTORS, useClass: ErrorInterceptor, multi: true }
+],
   bootstrap: [AppComponent],
 })
 export class AppModule {}
